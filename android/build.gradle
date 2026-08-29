@@ -24,9 +24,13 @@ rootProject.allprojects {
 }
 
 def isAgp9OrAbove = com.android.Version.ANDROID_GRADLE_PLUGIN_VERSION.tokenize('.')[0].toInteger() >= 9
+// HoneyCord (2026-08-29): AGP >= 9 heisst NICHT automatisch Built-in Kotlin.
+// Flutters Vorlage setzt android.builtInKotlin=false, und dann kompiliert ohne
+// KGP niemand die Kotlin-Quellen -> "Symbol nicht gefunden: FilePickerPlugin".
+def builtInKotlin = (project.findProperty('android.builtInKotlin') ?: 'true').toString().toBoolean()
 
 apply plugin: 'com.android.library'
-if (!isAgp9OrAbove) {
+if (!isAgp9OrAbove || !builtInKotlin) {
     apply plugin: 'org.jetbrains.kotlin.android'
 }
 
@@ -47,7 +51,7 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
-    if (!isAgp9OrAbove) {
+    if (!isAgp9OrAbove || !builtInKotlin) {
         kotlinOptions {
             jvmTarget = JavaVersion.VERSION_17.toString()
         }
